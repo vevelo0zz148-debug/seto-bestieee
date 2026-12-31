@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>jeriko@2027:~/changelog</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #05070c;
+      color: #d6e4ff;
+      font-family: "Courier New", Courier, monospace;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .term {
+      width: min(620px, 100%);
+      border: 1px solid rgba(115, 255, 178, 0.28);
+      border-radius: 12px;
+      background: #0a0f18;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #111927;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      color: #8fa6cc;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .dots i:nth-child(1) { background: #ff5f56; }
+    .dots i:nth-child(2) { background: #ffbd2e; }
+    .dots i:nth-child(3) { background: #27c93f; }
+    .body {
+      padding: 20px;
+      font-size: 13.5px;
+      line-height: 1.75;
+    }
+    .prompt { color: #6ef7a7; }
+    .cmd { color: #ffffff; font-weight: 700; }
+    .log {
+      margin: 14px 0 18px;
+      display: grid;
+      gap: 6px;
+    }
+    .line { opacity: 0; transform: translateY(4px); transition: opacity 0.25s ease, transform 0.25s ease; }
+    .line.show { opacity: 1; transform: translateY(0); }
+    .keep { color: #7cc4ff; }
+    .buff { color: #7dffb3; }
+    .fix { color: #ffd17a; }
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: #6ef7a7;
+      vertical-align: -2px;
+      margin-left: 4px;
+      animation: blink 1s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .output {
+      display: none;
+      margin-bottom: 18px;
+      padding: 14px;
+      border-left: 3px solid #6ef7a7;
+      background: rgba(110, 247, 167, 0.06);
+      color: #f0f7ff;
+    }
+    .output.show { display: block; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(110, 247, 167, 0.55);
+      background: #13261d;
+      color: #b7ffd4;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #1a372a; }
+    button.ghost {
+      border-color: rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #c8d6f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="term">
+    <div class="bar">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <span>jeriko@2027:~/changelog</span>
+      <span>v2026→v2027</span>
+    </div>
+    <div class="body">
+      <div>
+        <span class="prompt">veloz@bestie:~$</span>
+        <span class="cmd">cat CHANGELOG_JERIKO.md</span>
+      </div>
+
+      <div class="log" id="log">
+        <div class="line"><span class="keep">[KEEP]</span> bestie_mode: tetap asik, nyambung, dan gampang diajak ngobrol.</div>
+        <div class="line"><span class="buff">[BUFF]</span> luck_and_health: naik drastis buat seluruh Q1–Q4 2027.</div>
+        <div class="line"><span class="fix">[FIX]</span> sleep_schedule: dikurangi drama begadang nggak jelas.</div>
+        <div class="line"><span class="keep">[NOTE]</span> loyalty_check: 100% lolos audit akhir tahun.</div>
+      </div>
+
+      <div class="output" id="output">
+        <div class="prompt">&gt; MESSAGE_FROM_VELOZ:</div>
+        <p style="margin-top:6px;">
+          Happy New Year, Jeriko! Makasih udah jadi bestie gue yang oke banget dan sering kena amuk gua di 2026. Semoga 2027 penuh kabar baik, rezekinya lancar, dan jangan lupa tetap waras di tengah dunia yang banyak plotwistnya.
+        </p>
+      </div>
+
+      <div class="actions">
+        <button id="runBtn" type="button">./install_2027.sh</button>
+        <button class="ghost" id="replayBtn" type="button">clear &amp; replay</button>
+      </div>
+
+      <div style="margin-top:14px;font-size:12px;color:#7e93b8;">
+        <span id="status">waiting for install</span><span class="cursor"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lines = [...document.querySelectorAll(".line")];
+    const runBtn = document.getElementById("runBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const output = document.getElementById("output");
+    const status = document.getElementById("status");
+
+    function playLines() {
+      output.classList.remove("show");
+      status.textContent = "reading changelog...";
+      lines.forEach((el) => el.classList.remove("show"));
+      lines.forEach((el, i) => {
+        setTimeout(() => {
+          el.classList.add("show");
+          if (i === lines.length - 1) status.textContent = "ready to install 2027";
+        }, 260 * (i + 1));
+      });
+    }
+
+    runBtn.addEventListener("click", () => {
+      output.classList.add("show");
+      status.textContent = "installed v2027.0.0 (OK)";
+    });
+
+    replayBtn.addEventListener("click", playLines);
+    playLines();
+  </script>
+</body>
+</html>
